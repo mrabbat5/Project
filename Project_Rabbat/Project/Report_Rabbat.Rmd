@@ -1,0 +1,298 @@
+---
+title: "Report_Rabbat"
+output: html_notebook
+---
+
+
+
+final report with structure:
+
+# 1. libraries.
+
+
+
+
+```{r}
+library(dplyr)
+library(tidyverse)
+library(stringr)
+library(ggplot2)
+```
+
+
+
+```{r}
+pokemon_dataset <- read.csv("PokemonGOData.csv")
+pokemon_dataset
+```
+
+
+
+
+```{r}
+mythical_pokemon <- c(
+  "Mew", "Celebi", "Jirachi", "Deoxys", "Phione", "Manaphy", "Darkrai",
+  "Shaymin", "Arceus", "Victini", "Keldeo", "Meloetta", "Genesect",
+  "Diancie", "Hoopa", "Volcanion"
+)
+```
+ 
+
+
+
+```{r}
+New_pokemon_dataset <- pokemon_dataset %>%
+  mutate(
+    Max.CP = as.numeric(gsub(",", "", Max.CP)),
+    Is_Mythical = Pokemon %in% mythical_pokemon)
+New_pokemon_dataset
+```
+
+
+# 2. Summary 
+
+
+This project analyzes a dataset of 735 Pokemon from Pokemon GO to understand how overall power (measured by Max CP), strength (measured by Attack), elemental types, and special classifications such as Legendary and Mythical affect a Pokemon’s performance in the game and gives us insighting into pokemon GO as a whole., we identified the strongest Pokemon for every elemental type combination using said Max CP, giving a complete picture of which Pokemon do the best in each type category. We also examined distributions of core stats Attack, Defense, and Stamina to understand how most Pokemon are structured and to spot any unusual outliers. In addition, we compared Legendary and Mythical Pokemon to regular ones using Attack boxplots to see whether these rare classifications actually lead to stronger strength.
+
+Our findings showed that the strongest Pokemon of nearly every type combination tend to be rare and powerful species, supporting the idea that Max CP reflects game design choices. The attack comparisons revealed that both Legendary and Mythical Pokemon generally hit harder than normal Pokemon, with Mythicals showing the biggest advantage and even producing an outlier the pokemon Deoxys. By combining data cleaning, statistical summaries, visualizations, and type grouping, this project gives a clear overview of how Pokemon strength and power is distributed across the game and demonstrates how data analysis can be used to better understand and gain advantages in pokemon GO
+
+
+
+# 3. Purpose
+
+Purpose of the Project:
+
+1. Find the strongest Pokemon for each elemental type using Max CP.
+We use Max CP because it is the number that Pokemon GO uses to show a Pokemon’s overall battle strength. It combines all the important stats into one value, so it is the clearest and most accurate way to compare which Pokemons power overall
+
+2. Compare Legendary and Mythical Pokemon to normal Pokemon using Attack.
+We use Attack here because it is the easiest stat to understand and compare. Attack directly shows how hard a Pokemon hits, which makes it perfect for checking whether special Pokemon are stronger pure damage wise than regular ones.
+
+3. Understand how core stats (Attack, Defense, Stamina) are distributed across all Pokemon
+This helps us understand how Pokemon roles differ, how “normal” Pokemon are structured statistically, and whether any of these categories stand out between all pokemon.
+
+
+
+
+
+
+
+
+# 4. Data 
+
+The original Pokemon GO dataset contained 735 rows and 10 columns. Each row represented a single Pokemon, and the columns included: Pokemon, Max CP, Max HP, Attack, Defense, Stamina, Total Stats, Type 1, Type 2, and Is Legendary. After I cleaned and added a new variable, I created a modified version called New_pokemon_dataset, which still has 735 rows but now has 11 columns. In this new dataset, we kept all the original variables and added an extra column called Is_Mythical, which tells us whether a Pokemon is considered mythical or not. I also removed commas from the Max CP values and converted them from text into numeric form so I could use them correctly in my graphs and tables.
+
+## Variables:
+
+Pokemon: Pokemon is an categorical variable that gives the name of each pokemon in the game and dataset. In the Pokemon franchise pokemon (short for “pocket monsters”) are fictional animals with special powers that players collect and battle with.
+
+Legendary pokemon: Legendary pokemon is a subset of pokemon classification Rare, powerful Pokemon tied to stories and world mythology, and are believed to be very powerful. In the data set it is a binary categorical variable that marks whether a Pokemon is officially classified as legendary or not
+
+Mythical Pokemon: Mythical Pokemon are an even rarer subset of Pokemon that . In the dataset, Mythical is also a binary categorical variable (1 = mythical, 0 = not mythical).
+
+Max CP: Max CP is also known as Max Combat Power and in the game it relates to how strong the Pokemon is overall and is represented as a numerical value in the games code and our dataset
+
+Max HP: Max HP is also known as Maximum Health Points and in Pokemon GO, it measures how long a Pokemon can stay alive in battle. This is a numerical variable both in our data set and the game.
+
+Attack:Attack is a Pokemon’s overall damage output(damage they do to other pokemon) and is represented as a numerical value in the game’s code and our dataset
+
+Defense: Defense is a Pokemon’s ability to reduce incoming damage, meaning how well it can survive another pokemons Attack. Defense is a numerical variable stored in the games code and in our dataset
+
+Stamina:Stamina represents a Pokemon’s overall health or HP (hit points). It tells you how much damage a Pokemon can take before fainting. In the dataset and video game, Stamina is a numerical variable
+
+Total Stats: Total Stats is the sum of Attack + Defense + Stamina for each Pokemon. It is a numerical variable in the data set that gives a raw power score based on the three core stats. Although the game uses more complex formulas for power (Max CP), Total Stats provides a quick way to look at a Pokemon’s overall stat distribution.
+
+Type: is a categorical variable that describes a Pokemon’s elemental classification (such as Fire, Water, or Grass), and in this dataset it includes both single-type and dual-type Pokemon (such as (fire,water)) 
+Put in the types alphabetically or else they won't show up
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# 5. Exploratory Data Analysis
+
+
+
+## A) histograms of continuous variables
+
+```{r}
+hist(New_pokemon_dataset$Attack,  main="Attack Distribution",  xlab="Attack",  col="skyblue",  border="white")
+hist(New_pokemon_dataset$Defense, main="Defense Distribution", xlab="Defense", col="salmon",  border="white")
+hist(New_pokemon_dataset$Stamina, main="Stamina Distribution", xlab="Stamina", col="lightgreen", border="white")
+```
+attack: the frequency is the amount of pokemon in each bin and the bin/x axis is the value of the attack from 0 - 350 in incriments of 50 this is important to us as it shows how the strongest pokemon (mostlikly legendarys) are in the 250- 350 range of attack power and 300-350 are the outliers(this means a pokemon with the most unusualy high attack out of all the others. Most of the pokemon in this data set lie between 50-250 attack this distribustion is aproximitly normal centered around 150))
+
+Defense: the frequency is the amount of pokemon in each bin and the bin/x axis is the value of the defense from 0 – 400 in increments of about 100. This is important to us because it shows how the strongest “defense” pokemon (the ones built to take hits, often legendary) are in the 250–400 range of defense strength. Pokemon that fall in the 300–400 range act as outliers (this means they have unusually high defense compared to all the others). Most of the pokemon in this data set lie between 75–250 defense, and this distribution is not perfectly normal, but clustered in the middle, centered around 150 defense. This helps us understand what defense values look like comparing different groups.
+
+Stamina: the frequency is the amount of pokemon in each bin and the bin/x axis is the value of the stamina from 0 – 500 in increments of about 100. This is important because it shows which pokemon have the highest health/bulk in the game. The strongest high-HP pokemon show up in the 300–400 stamina range, and these are the outliers (pokemon with unusually high stamina compared to all the others). Most of the pokemon in this data set lie between 100–250 stamina, and the distribution is slightly right skewed.
+
+
+
+
+
+## B)catagorical variables
+
+
+```{r}
+
+
+
+table(New_pokemon_dataset$Type.1)
+table(New_pokemon_dataset$Type.2)
+table(New_pokemon_dataset$Is.Legendary)
+table(New_pokemon_dataset$Is_Mythical)
+```
+Type 1 Frequency Table Explanation:
+
+This table shows how many Pokemon belong to each elemental type (such as water, fire, grass, etc.). The frequencies tell us which types are the most common in my dataset. For example, Water and Normal types appear very often, while types like Ghost or Fairy appear less. This is important because it tells us how balanced the dataset is: some types have many Pokemon to compare, while rare types have very few. Knowing the distribution of types helps us understand which groups have more competition when we later look for the strongest Pokemon in each type.
+
+Type 2 Frequency Table Explanation
+
+This table shows the secondary type for each Pokemon. Many Pokemon have “none” as their second type, which means they are single-typed. Other types (mainly Flying) show up very frequently as Type 2. This is useful because it shows how common dual typed Pokemon are and which secondary types appear the most. Understanding how Type 2 is distributed helps us interpret the different type combinations when we search for the strongest Pokemon by type pairing later.
+
+Is Legendary Frequency Table Explanation
+
+This table shows how many Pokemon in the dataset are Legendary. Most Pokemon are not Legendary (FALSE being not legendary TRUE being is a legendary pokemon), and only a small number are TRUE. This is important because it shows that Legendary Pokemon are rare, which helps explain why they often stand out in later comparisons. When we compare stats like Attack between Legendary and non-Legendary Pokemon, this table tells us how big each group is.
+
+Is Mythical Frequency Table Explanation
+
+This table shows how many Pokemon are classified as Mythical. Mythicals are even rarer than Legendaries. Almost all Pokemon in the dataset are FALSE, with only a very small number being TRUE. This matters because Mythical Pokemon often have unusually strong stats, and knowing how rare they are helps us understand whyan outlier exists in our Attack boxplots later in the analysis.
+
+
+## C) strongest of each max cp
+
+```{r}
+strongest_by_type_pair <- New_pokemon_dataset %>%
+  filter(!is.na(Max.CP)) %>%
+  group_by(`Type.1`, `Type.2`) %>%
+  slice_max(order_by = Max.CP, n = 1, with_ties = TRUE) %>%
+  ungroup() %>%
+  arrange(`Type.1`, desc(Max.CP)) %>%
+  mutate(TypePair = paste0("(", `Type.1`, ", ", `Type.2`, ")")) %>%
+  select(TypePair, Pokemon, Max.CP)
+
+strongest_by_type_pair
+```
+
+This table shows the strongest Pokemon for every type combination by grouping the data by Type 1 and Type 2, then selecting the Pokemon with the highest Max CP in each group. This gives a complete overview of which Pokemon is the strongest for each elemental type pair, such as Bug/Fire or Bug/Steel, and helps us answer our main research question of finding the strongest Pokemon of every type. Instead of checking each type manually, this table highlights the top performer in all 155 type combinations.
+
+
+
+```{r}
+X <- New_pokemon_dataset %>%
+  filter(!is.na(Max.CP)) %>%
+  select(Type.1, Type.2, Pokemon, Max.CP) %>%
+  group_by(`Type.1`, `Type.2`) %>%
+  slice_max(order = Pokemon) %>%
+  arrange(-Max.CP)
+
+```
+
+
+```{r}
+X %>%
+  filter(Type.1 == "dragon", Type.2 == "fire")
+```
+This small table is an example of how a user can filter the dataset to find the strongest Pokemon for one specific type combination. By selecting only Dragon/Fire Pokemon, we immediately see that Reshiram has the highest Max CP among that group. This demonstrates how the dataset can be used interactively, allowing players to look up the strongest Pokemon for any single type pairing they are interested in.
+
+## D)  attack by legendary
+
+```{r}
+ggplot(New_pokemon_dataset, aes(x = `Is.Legendary`, y = Attack, fill = `Is.Legendary`)) +
+  geom_boxplot() +
+  labs(
+    title = "Attack Distribution of Legendary vs Non-Legendary Pokemon",
+    x = "Is Legendary",
+    y = "Attack"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+This boxplot compares the Attack values of Legendary Pokemon to normal Pokemon. Each box shows the overall spread of Attack stats, the middle line shows the median, and the whiskers show the extremes. Legendary Pokemon clearly have a much higher median attack and their entire box is shifted upward, meaning they consistently hit harder than regular Pokmeon. Normal Pokemon have a wider spread and a much lower center, showing most of them fall in the mid range instead of the high end. This graph is important because it visually confirms our goal of checking whether special classifications (Legendary) are stronger here, the difference in attack power is obvious.
+
+
+
+
+
+
+## E) attack by mythical (and outlier)
+
+```{r}
+ggplot(New_pokemon_dataset, aes(x = Is_Mythical, y = Attack, fill = Is_Mythical)) +
+  geom_boxplot() +
+  labs(
+    title = "Attack Distribution of Mythical vs Non-Mythical Pokemon",
+    x = "Is Mythical",
+    y = "Attack"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+
+
+```{r}
+subset(New_pokemon_dataset, Is_Mythical == TRUE & Attack == max(Attack[Is_Mythical == TRUE]))
+```
+
+This boxplot compares the Attack values of Mythical Pokemon to all other Pokemon. The Mythical group has a much higher median attack, and its entire box sits above the non mythical group, showing that Mythical Pokemon are stronger in raw damage. There is also a clear outlier in the Mythical group Deoxys, which has an extremely high Attack value of 345, far above the rest of the Mythical Pokemon. This makes Deoxys stand out as the most offensively damaging Mythical Pokemon in the dataset. Overall, this graph confirms that Mythical Pokemon tend to hit harder than normal Pokemon, with Deoxys being a major exception in damage.
+
+
+
+
+
+# 6. Results
+
+In this project, several different analysis methods were used to answer our three main questions about Pokemon strength, type comparisons, and stat patterns. To identify the strongest Pokemon for each elemental type, we grouped the data by Type 1 and Type 2 and selected the Pokemon with the highest Max CP in every group. Since Max CP represents a Pokemon’s overall power in Pokemon GO, it was the clearest and most accurate way to compare power across all 155 type combinations. We also created histograms of Attack, Defense, and Stamina to understand how these core stats are distributed across all Pokemon. These visuals helped show what typical Pokemon look like statistically and showed where unusually strong or unusually weak Pokemon fall within the overall population.
+
+To compare Legendary and Mythical Pokemon with normal Pokemon, we used boxplots of Attack values. Attack was chosen because it perectly measures damage output, making it the best for checking whether special Pokemon actually do more damage than regular ones. The results clearly showed higher medians for both Legendary and Mythical Pokemon, which means they have stronger attack stats. Mythical pokemon showed the biggest separation, and Deoxys appeared as an outlier with a very high attack. Overall, our results successfully answered all three goals, we identified the strongest Pokemon for each type, confirmed that Legendary and Mythical Pokemon do more damage then normal pokemon, and gained insight into how core stats are distributed throughout the entire pokemon dataset.
+
+
+
+
+
+
+
+
+
+# 7. Conclusions
+
+This project gave me a clear understanding of how Pokemon strength is structured in Pokemon GO and how different types and classifications compare to each other. By using Max CP to find the strongest Pokemon for each type, I showed which Pokemon dominate their categories and how power varies across type combinations. These comparisons between Legendary, Mythical, and normal Pokemon revealed that special classifications generally have stronger stats, with Mythicals showing the highest separation and even producing an extreme outlier like Deoxys. Exploring the distributions of Attack, Defense, and Stamina also helped us understand what typical Pokemon look like and how unusual values stand out within the full dataset.
+
+There were limitations in the project, such as the original dataset not including mythical Pokemon, and the data needing to be cleaned before we could analyze it further. To make this dataset better in the future we could add: Mega Evolutions, New Pokemon, IV’s (hidden stat for extra attack, defense, and hp), and Special Moves. Still, the analysis matters because it shows how rarity, game design, and stat distribution showcase strength and power in Pokemon GO. For players, this information can help with making a better team of pokemon and understanding which Pokemon are worth trying to catch. More broadly, this project shows how data analysis can be used to gain better advantages in video games and help understanding how video games are both made and how they operate 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# 8. References
+
+[Pokemon GO Stats Dataset on Kaggle](https://www.kaggle.com/datasets/bretthammit/pokemongo-stats-dataset) 
+
+
+
+
+
+
+
+
